@@ -55,7 +55,7 @@ export function Sheet({
                 width: 36,
                 height: 4,
                 borderRadius: 2,
-                backgroundColor: designTokens.accentSoft,
+                backgroundColor: designTokens.textTertiary,
               }}
             />
           </View>

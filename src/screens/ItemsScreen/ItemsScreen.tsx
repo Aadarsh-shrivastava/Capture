@@ -2,20 +2,23 @@ import {useCallback, useMemo} from 'react';
 import {ScrollView, Text, useWindowDimensions, View} from 'react-native';
 import {useFocusEffect, useRouter} from 'expo-router';
 
+import {CaptureBar} from '@/capture/CaptureBar';
+import {useTabContentInset} from '@/components/TabBar/TabBar';
 import {TabScreenShell} from '@/components/TabScreenShell/TabScreenShell';
 import {GROUPS_ENABLED, LibraryGroups} from '@/groups';
 import {useItemsData} from '@/hooks/useItemsData';
-import {TypeGridCard} from '@/ui/components/ItemCard';
+import {TypeTile} from '@/ui/components/ItemCard';
 import {designTokens} from '@/ui/designTokens';
 import {allTypeNames} from '@/ui/itemTypeConfig';
 
-const COLUMNS = 3;
+const COLUMNS = 2;
 const GRID_GAP = 12;
-const SCREEN_PADDING = 20;
+const SCREEN_PADDING = 16;
 
 export function ItemsScreen() {
   const router = useRouter();
   const {width} = useWindowDimensions();
+  const bottomInset = useTabContentInset();
   const {items, types, error, refresh} = useItemsData();
 
   useFocusEffect(
@@ -31,15 +34,12 @@ export function ItemsScreen() {
 
   const cellWidth = (width - SCREEN_PADDING * 2 - GRID_GAP * (COLUMNS - 1)) / COLUMNS;
 
-  /** Pad the last row so cards keep their column width. */
-  const placeholders = (COLUMNS - (availableTypes.length % COLUMNS)) % COLUMNS;
-
   return (
     <TabScreenShell
-      title="Capture"
+      title="Library"
       action={{icon: 'search', label: 'Search library', onPress: () => router.push('/search')}}>
       <ScrollView
-        contentContainerStyle={{paddingHorizontal: 20, paddingTop: 18, paddingBottom: 40}}
+        contentContainerStyle={{paddingHorizontal: SCREEN_PADDING, paddingTop: 20, paddingBottom: bottomInset}}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         {error ? (
@@ -51,7 +51,7 @@ export function ItemsScreen() {
         <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP}}>
           {availableTypes.map((typeName) => (
             <View key={typeName} style={{width: cellWidth}}>
-              <TypeGridCard
+              <TypeTile
                 typeName={typeName}
                 count={items.filter((item) => item.typeName === typeName).length}
                 onPress={() =>
@@ -60,13 +60,11 @@ export function ItemsScreen() {
               />
             </View>
           ))}
-          {Array.from({length: placeholders}).map((_, index) => (
-            <View key={`pad-${index}`} style={{width: cellWidth}} />
-          ))}
         </View>
 
         {GROUPS_ENABLED ? <LibraryGroups /> : null}
       </ScrollView>
+      <CaptureBar />
     </TabScreenShell>
   );
 }

@@ -10,10 +10,12 @@ import {searchRepository} from '@/repositories/searchRepository';
 import {Selectable} from '@/selection';
 import {Mascot} from '@/mascot';
 import {useDataVersionStore} from '@/store/dataVersionStore';
-import {ItemCard} from '@/ui/components/ItemCard';
+import {ListGroup, ListRow, TypeDot} from '@/ui/components/List';
 import {SearchBar} from '@/ui/components/SearchBar';
 import {designTokens} from '@/ui/designTokens';
+import {formatRelativeDay} from '@/ui/formatDateTime';
 import {Pressable} from '@/ui/HapticPressable';
+import {typeColor} from '@/ui/itemTypeConfig';
 
 const DEBOUNCE_MS = 200;
 
@@ -55,17 +57,17 @@ export function SearchScreen() {
 
   return (
     <View style={{flex: 1, backgroundColor: designTokens.black, paddingTop: insets.top}}>
-      {/* The field is the header: type, or Cancel to go back (swipe back works too). */}
-      <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12}}>
+      {/* The field is the header: type, or Done to go back (swipe back works too). */}
+      <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingRight: 20, paddingTop: 8, paddingBottom: 8}}>
         <SearchBar value={query} onChangeText={setQuery} placeholder="Titles, notes, tags, groups" inputRef={inputRef} style={{flex: 1, marginBottom: 0}} />
         <Pressable onPress={() => {
             Keyboard.dismiss();
             router.back();
           }} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close search">
-          <Text style={{color: designTokens.textPrimary, fontSize: 16}}>Cancel</Text>
+          <Text style={{color: designTokens.accent, fontSize: 15, fontWeight: '600'}}>Done</Text>
         </Pressable>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal: 20, paddingBottom: 40, gap: 10}}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 40}}>
         {results.length === 0 ? (
           // Stays until there are results to show.
           <View style={{alignItems: 'center', paddingVertical: 24, gap: 8}}>
@@ -75,11 +77,15 @@ export function SearchScreen() {
             </Text>
           </View>
         ) : null}
-        {results.map(item => (
-          <Selectable key={item.id} item={item} onOpen={() => router.push(`/item/${item.id}`)}>
-            {select => <ItemCard title={item.title} typeName={item.typeName} createdAt={item.createdAt} mascot={item.mascot} {...select} />}
-          </Selectable>
-        ))}
+        {results.length > 0 ? (
+          <ListGroup label={`${results.length} result${results.length === 1 ? '' : 's'}`} inset={36}>
+            {results.map(item => (
+              <Selectable key={item.id} item={item} onOpen={() => router.push(`/item/${item.id}`)}>
+                {select => <ListRow title={item.title} leading={<TypeDot color={typeColor(item.typeName)} />} trailing={formatRelativeDay(item.createdAt)} {...select} />}
+              </Selectable>
+            ))}
+          </ListGroup>
+        ) : null}
       </ScrollView>
     </View>
   );

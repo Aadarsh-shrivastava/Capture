@@ -14,21 +14,21 @@ export function SectionHeader({ label, trailing }: SectionHeaderProps) {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'baseline',
-        marginTop: 26,
-        marginBottom: 10,
+        paddingHorizontal: 16,
+        paddingTop: 24,
+        paddingBottom: 8,
       }}
     >
       <Text
         style={{
           color: designTokens.textSecondary,
-          fontSize: 14,
-          fontWeight: '600',
+          fontSize: 13,
         }}
       >
         {label}
       </Text>
       {trailing ? (
-        <Text style={{ color: designTokens.textTertiary, fontSize: 12 }}>{trailing}</Text>
+        <Text style={{ color: designTokens.textTertiary, fontSize: 13 }}>{trailing}</Text>
       ) : null}
     </View>
   );

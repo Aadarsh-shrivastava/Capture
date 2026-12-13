@@ -9,7 +9,7 @@ type ScreenShellProps = {
   title: string;
   children: ReactNode;
   right?: ReactNode;
-  leading?: 'back' | 'drawer' | 'none' | ReactNode;
+  leading?: 'back' | 'none' | ReactNode;
   onBack?: () => void;
 };
 

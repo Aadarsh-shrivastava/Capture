@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppDrawer } from '@/components/AppDrawer/AppDrawer';
 import { TaskReminders } from '@/notifications';
 import { DailyReviewSheet } from '@/dailyReview';
 import { DevButton } from '@/dev';
@@ -16,7 +15,6 @@ export function AppShell() {
     <View style={styles.root}>
       <RootNavigator />
       <SelectionBar />
-      <AppDrawer />
       <HomeWidgetHandler />
       <TaskReminders />
       <UndoToast />

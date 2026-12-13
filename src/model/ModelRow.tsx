@@ -1,7 +1,7 @@
 import {useEffect} from 'react';
 import {ActivityIndicator, Alert, Text} from 'react-native';
 
-import {SettingsCard} from '@/ui/components/SettingsCard';
+import {ListRow} from '@/ui/components/List';
 import {designTokens} from '@/ui/designTokens';
 import {Pressable} from '@/ui/HapticPressable';
 
@@ -27,24 +27,15 @@ export function ModelRow() {
     ]);
 
   return (
-    <SettingsCard
-      icon="hardware-chip-outline"
+    <ListRow
       title="AI model"
-      subtitle={
-        status === 'ready'
-          ? 'Sorts your captures privately on this phone'
-          : status === 'downloading'
-            ? `Downloading… ${pct}%`
-            : error ?? `Not downloaded (~${MODEL_SIZE_MB} MB)`
-      }
+      subtitle={status === 'ready' ? undefined : status === 'downloading' ? `Downloading… ${pct}%` : error ?? `Not downloaded, about ${MODEL_SIZE_MB} MB`}
       trailing={
         status === 'downloading' ? (
           <ActivityIndicator color={designTokens.textSecondary} />
         ) : (
           <Pressable onPress={status === 'ready' ? confirmRemove : confirmDownload} hitSlop={8} accessibilityRole="button">
-            <Text style={{color: designTokens.textSecondary, fontSize: 14, fontWeight: '600'}}>
-              {status === 'ready' ? 'Remove' : 'Download'}
-            </Text>
+            <Text style={{color: designTokens.accent, fontSize: 15}}>{status === 'ready' ? 'Remove' : 'Download'}</Text>
           </Pressable>
         )
       }

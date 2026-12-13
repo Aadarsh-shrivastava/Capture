@@ -1,12 +1,14 @@
 import moment from 'moment';
 import {useRouter} from 'expo-router';
-import {ScrollView, Text, View} from 'react-native';
+import {ScrollView} from 'react-native';
+
+import {useTabContentInset} from '@/components/TabBar/TabBar';
 
 import {useFocusData} from '@/hooks/useFocusData';
 import {MascotMessage} from '@/mascot';
 import {GhostRow, useRepeatPreview} from '@/recurrence';
 import {NextTaskRow} from '@/ui/components/FocusComponents';
-import {designTokens} from '@/ui/designTokens';
+import {ListGroup} from '@/ui/components/List';
 
 import {groupByDay} from './groupByDay';
 
@@ -20,16 +22,17 @@ export function UpcomingView({days}: {days: number}) {
   const groups = groupByDay([...tasks, ...ghosts], now, days);
   // Ghosts don't count: with nothing real planned, the mascot still shows.
   const empty = groups.every(g => g.tasks.every(t => ghosts.has(t)));
+  const bottom = useTabContentInset();
 
   return (
-    <ScrollView contentContainerStyle={{paddingHorizontal: 20, paddingBottom: 120}}>
+    <ScrollView contentContainerStyle={{paddingHorizontal: 16, paddingBottom: bottom}}>
       {empty ? <MascotMessage pose="sleeping" message="Nothing planned yet. Enjoy the space." /> : null}
       {groups.map(group =>
         group.tasks.length === 0 ? null : (
-          <View key={group.day} style={{marginTop: 20}}>
-            <Text style={{color: designTokens.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 4}}>
-              {moment(group.day).calendar(null, {sameDay: '[Today]', nextDay: '[Tomorrow]', nextWeek: 'dddd', sameElse: 'ddd, MMM D'})}
-            </Text>
+          <ListGroup
+            key={group.day}
+            inset={52}
+            label={moment(group.day).calendar(null, {sameDay: '[Today]', nextDay: '[Tomorrow]', nextWeek: 'dddd', sameElse: 'ddd, MMM D'})}>
             {group.tasks.map(task =>
               ghosts.has(task) ? (
                 <GhostRow key={`r-${task.id}-${task.dueAt}`} task={task} />
@@ -37,7 +40,7 @@ export function UpcomingView({days}: {days: number}) {
                 <NextTaskRow key={`t-${task.id}`} task={task} onPress={() => router.push(`/item/${task.id}`)} />
               ),
             )}
-          </View>
+          </ListGroup>
         ),
       )}
     </ScrollView>

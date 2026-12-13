@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import moment from 'moment';
 
 import { Ionicons } from '@expo/vector-icons';
 
@@ -17,16 +18,64 @@ import {
 } from '@/domain/itemListing';
 import { taskHistoryRepository } from '@/repositories/taskHistoryRepository';
 import { useDataVersionStore } from '@/store/dataVersionStore';
+import { completeTask } from '@/taskActions';
 import { formatDueDateLabel } from '@/ui/formatDateTime';
 import { Pressable } from '@/ui/HapticPressable';
 import { useItemsData } from '@/hooks/useItemsData';
 import { Selectable } from '@/selection';
 import { MascotMessage } from '@/mascot';
-import { ItemCard } from '@/ui/components/ItemCard';
+import { ListGroup, ListRow, RoundButton, TypeDot } from '@/ui/components/List';
 import { SearchBar } from '@/ui/components/SearchBar';
 import { typeHasBehavior } from '@/domain/behaviorTypeConfig';
-import { getItemTypeConfig } from '@/ui/itemTypeConfig';
+import { getItemTypeConfig, typeColor } from '@/ui/itemTypeConfig';
 import { designTokens } from '@/ui/designTokens';
+
+/** 24pt task circle; filled with the accent once done. Tapping an open one completes it. */
+function Check({ done, onPress }: { done: boolean; onPress?: () => void }) {
+  const circle = (
+    <View
+      style={{
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderColor: done ? designTokens.accent : designTokens.textTertiary,
+        backgroundColor: done ? designTokens.accent : 'transparent',
+      }}>
+      {done ? <Ionicons name="checkmark" size={14} color={designTokens.black} /> : null}
+    </View>
+  );
+  if (!onPress) return circle;
+  return (
+    <Pressable onPress={onPress} hitSlop={12} accessibilityRole="button" accessibilityLabel="Complete">
+      {circle}
+    </Pressable>
+  );
+}
+
+/** All / Open / Done. */
+function Segmented<T extends string>({ options, value, onChange }: { options: { label: string; value: T }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', padding: 2, borderRadius: 10, backgroundColor: designTokens.chip }}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            onPress={() => onChange(o.value)}
+            haptic="selection"
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            style={{ flex: 1, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? designTokens.surfaceRaised : 'transparent' }}>
+            <Text style={{ fontSize: 15, fontWeight: '500', color: on ? designTokens.textPrimary : designTokens.textSecondary }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 export function ListScreen() {
   const router = useRouter();
@@ -95,39 +144,24 @@ export function ListScreen() {
 
   // Shell renders right away so the header slides in with the screen; the body fills in once data is loaded.
   return (
-    <ScreenShell title={typeConfig?.plural ?? params.type ?? ''} leading="back">
+    <ScreenShell
+      title={typeConfig?.plural ?? params.type ?? ''}
+      leading="back"
+      right={isTaskList ? <RoundButton icon="swap-vertical" label="Sort" onPress={() => setSortOpen(true)} /> : null}>
       {ready ? <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <SearchBar value={search} onChangeText={setSearch} />
+        {isTaskList ? (
+          <View style={{ paddingHorizontal: 4, marginBottom: 12 }}>
+            <Segmented options={TASK_FILTER_OPTIONS} value={filter} onChange={setFilter} />
           </View>
-          {isTaskList ? (
-            <Pressable
-              onPress={() => setSortOpen(true)}
-              accessibilityLabel="Sort and filter"
-              style={{
-                width: 46,
-                height: 46,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 14,
-                backgroundColor: designTokens.field,
-              }}>
-              <Ionicons
-                name="options-outline"
-                size={20}
-                color={filter === 'all' ? designTokens.textSecondary : designTokens.textPrimary}
-              />
-            </Pressable>
-          ) : null}
-        </View>
+        ) : null}
+        <SearchBar value={search} onChangeText={setSearch} style={{ marginBottom: 0 }} />
 
         {error ? (
-          <Text style={{ color: designTokens.textSecondary, fontSize: 13, marginBottom: 12 }}>
+          <Text style={{ color: designTokens.textSecondary, fontSize: 13, paddingHorizontal: 16, paddingTop: 12 }}>
             {error}
           </Text>
         ) : null}
@@ -135,27 +169,43 @@ export function ListScreen() {
         {filteredItems.length === 0 ? (
           <MascotMessage pose="curious" message={emptyMessage} />
         ) : (
-          <View style={{ gap: 10 }}>
-            {filteredItems.map((item) => (
-              <Selectable key={item.id} item={item} onOpen={() => router.push(`/item/${item.id}`)}>
-                {(select) => {
-                  const task = isTaskList ? taskStates?.get(item.id) : undefined;
-                  const done = task?.status === 'completed';
-                  return (
-                    <View style={{ opacity: done ? 0.45 : 1 }}>
-                      <ItemCard
+          <View style={{ marginTop: 24 }}>
+            <ListGroup inset={isTaskList ? 52 : 36}>
+              {filteredItems.map((item) => (
+                <Selectable key={item.id} item={item} onOpen={() => router.push(`/item/${item.id}`)}>
+                  {(select) => {
+                    const task = isTaskList ? taskStates?.get(item.id) : undefined;
+                    const done = task?.status === 'completed';
+                    const overdue = !done && Boolean(task?.dueAt) && moment(task!.dueAt).isBefore(moment(), 'day');
+                    const due = done ? 'Done' : task?.dueAt ? formatDueDateLabel(task.dueAt) : null;
+                    return (
+                      <ListRow
                         title={item.title}
-                        typeName={item.typeName}
-                        createdAt={item.createdAt}
-                        mascot={item.mascot}
-                        meta={done ? 'Done' : task?.dueAt ? formatDueDateLabel(task.dueAt) : isTaskList ? 'No due date' : null}
+                        done={done}
+                        leading={
+                          isTaskList ? (
+                            <Check
+                              done={done}
+                              onPress={done ? undefined : () => completeTask(item.id, item.title).catch((err) => Alert.alert('Unable to update task', err instanceof Error ? err.message : 'Try again'))}
+                            />
+                          ) : (
+                            <TypeDot color={typeColor(item.typeName)} />
+                          )
+                        }
+                        trailing={
+                          isTaskList ? (
+                            due ? <Text style={{ color: overdue ? designTokens.accent : designTokens.textTertiary, fontSize: 15 }}>{due}</Text> : null
+                          ) : (
+                            moment(item.createdAt).format('MMM D')
+                          )
+                        }
                         {...select}
                       />
-                    </View>
-                  );
-                }}
-              </Selectable>
-            ))}
+                    );
+                  }}
+                </Selectable>
+              ))}
+            </ListGroup>
           </View>
         )}
       </ScrollView> : null}
@@ -166,9 +216,6 @@ export function ListScreen() {
         sortOptions={TASK_SORT_OPTIONS}
         sort={sort}
         onSort={setSort}
-        filterOptions={TASK_FILTER_OPTIONS}
-        filter={filter}
-        onFilter={setFilter}
       />
     </ScreenShell>
   );

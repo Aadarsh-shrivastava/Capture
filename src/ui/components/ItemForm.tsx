@@ -25,7 +25,7 @@ import {
   type PriorityLevel,
 } from '@/services/itemDetailService';
 import {SelectChip} from '@/ui/components/Primitives';
-import {SelectField} from '@/ui/components/SelectField';
+import {SelectField, SelectRow} from '@/ui/components/SelectField';
 import {designTokens, radius} from '@/ui/designTokens';
 import {formatDayTimeSummary} from '@/ui/formatDateTime';
 import {
@@ -46,18 +46,21 @@ type Props = {
 };
 
 const fieldStyle = {
+  minHeight: 56,
   backgroundColor: designTokens.field,
+  borderWidth: 1,
+  borderColor: designTokens.surfaceBorder,
   borderRadius: radius.md,
   paddingHorizontal: 16,
-  paddingVertical: 14,
+  paddingVertical: 16,
   color: designTokens.textPrimary,
-  fontSize: 16,
+  fontSize: 15,
 };
 
 function Label({children}: {children: string}) {
   return (
     <Text
-      style={{color: designTokens.textTertiary, fontSize: 13, marginBottom: 8}}>
+      style={{color: designTokens.textSecondary, fontSize: 13, marginBottom: 8}}>
       {children}
     </Text>
   );
@@ -76,8 +79,8 @@ function AddButton({label, onPress}: {label: string; onPress: () => void}) {
         paddingVertical: 10,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <Ionicons name="add" size={16} color={designTokens.textSecondary} />
-      <Text style={{color: designTokens.textSecondary, fontSize: 15}}>
+      <Ionicons name="add" size={16} color={designTokens.accent} />
+      <Text style={{color: designTokens.accent, fontSize: 15}}>
         {label}
       </Text>
     </Pressable>
@@ -195,7 +198,7 @@ export function ItemForm({draft, onChange, groups, autoFocus = false}: Props) {
               onChangeText={title => onChange({...draft, title})}
               placeholder="Short title"
               placeholderTextColor={designTokens.textTertiary}
-              style={{...fieldStyle, marginTop: 10}}
+              style={{...fieldStyle, marginTop: 12}}
             />
           ) : (
             <AddButton label="Add title" onPress={() => setTitleOpen(true)} />
@@ -224,9 +227,9 @@ export function ItemForm({draft, onChange, groups, autoFocus = false}: Props) {
               multiline
               style={{
                 ...fieldStyle,
-                marginTop: 10,
-                minHeight: 90,
-                lineHeight: 22,
+                marginTop: 12,
+                minHeight: 92,
+                lineHeight: 24,
                 textAlignVertical: 'top',
               }}
             />
@@ -240,34 +243,12 @@ export function ItemForm({draft, onChange, groups, autoFocus = false}: Props) {
         <>
           <View>
             <Label>Due</Label>
-            <Pressable
+            <SelectRow
+              icon="calendar-outline"
+              text={dueAt ? formatDayTimeSummary(dueAt) : 'No date'}
+              placeholder={!dueAt}
               onPress={() => setSheet('date')}
-              accessibilityRole="button"
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                backgroundColor: designTokens.field,
-                borderRadius: radius.md,
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-              }}>
-              <Ionicons
-                name="calendar-outline"
-                size={18}
-                color={designTokens.textSecondary}
-              />
-              <Text
-                style={{
-                  flex: 1,
-                  color: dueAt
-                    ? designTokens.textPrimary
-                    : designTokens.textTertiary,
-                  fontSize: 16,
-                }}>
-                {dueAt ? formatDayTimeSummary(dueAt) : 'No date'}
-              </Text>
-            </Pressable>
+            />
           </View>
 
           <View>
@@ -342,40 +323,13 @@ export function ItemForm({draft, onChange, groups, autoFocus = false}: Props) {
       {GROUPS_ENABLED ? (
         <View>
           <Label>Group</Label>
-          <Pressable
-            onPress={() => setSheet('group')}
+          <SelectRow
+            icon="folder-outline"
+            text={groups.length === 0 ? 'No groups yet' : groupName ?? 'No group'}
+            placeholder={!groupName}
             disabled={groups.length === 0}
-            accessibilityRole="button"
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              backgroundColor: designTokens.field,
-              borderRadius: radius.md,
-              paddingHorizontal: 16,
-              paddingVertical: 14,
-            }}>
-            <Ionicons
-              name="folder-outline"
-              size={18}
-              color={designTokens.textSecondary}
-            />
-            <Text
-              style={{
-                flex: 1,
-                color: groupName
-                  ? designTokens.textPrimary
-                  : designTokens.textTertiary,
-                fontSize: 16,
-              }}>
-              {groups.length === 0 ? 'No groups yet' : groupName ?? 'No group'}
-            </Text>
-            <Ionicons
-              name="chevron-down"
-              size={16}
-              color={designTokens.textTertiary}
-            />
-          </Pressable>
+            onPress={() => setSheet('group')}
+          />
         </View>
       ) : null}
 

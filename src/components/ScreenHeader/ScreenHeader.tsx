@@ -4,76 +4,34 @@ import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { Pressable } from '@/ui/HapticPressable';
-import { DrawerToggle } from '@/components/DrawerToggle/DrawerToggle';
-import { designTokens } from '@/ui/designTokens';
-import { useThemeStore } from '@/store/themeStore';
+import { designTokens, typeScale } from '@/ui/designTokens';
 
 type ScreenHeaderProps = {
   title: string;
   right?: ReactNode;
-  leading?: 'back' | 'drawer' | 'none' | ReactNode;
+  leading?: 'back' | 'none' | ReactNode;
   onBack?: () => void;
 };
 
+/** Pushed screens: back chevron, small centered title and actions on one 44pt row. */
 export function ScreenHeader({ title, right, leading = 'back', onBack }: ScreenHeaderProps) {
   const router = useRouter();
-  const { theme } = useThemeStore();
-  const { spacing } = theme;
-
-  function renderLeading() {
-    if (leading === 'none') {
-      return <View style={{ width: 32 }} />;
-    }
-
-    if (leading === 'drawer') {
-      return <DrawerToggle color={designTokens.textPrimary} />;
-    }
-
-    if (leading === 'back') {
-      return (
-        <Pressable
-          onPress={onBack ?? (() => router.back())}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="chevron-back" size={24} color={designTokens.textPrimary} />
-        </Pressable>
-      );
-    }
-
-    return leading;
-  }
 
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingTop: spacing.stackSm,
-        paddingBottom: spacing.stackMd,
-        backgroundColor: theme.colors.background,
-      }}
-    >
-      <View style={{ minWidth: 48, alignItems: 'flex-start' }}>{renderLeading()}</View>
-
-      <Text
-        numberOfLines={1}
-        style={{
-          flex: 1,
-          color: designTokens.textPrimary,
-          fontSize: 17,
-          fontWeight: '600',
-          textAlign: 'center',
-          letterSpacing: -0.2,
-        }}
-      >
+    <View style={{ flexDirection: 'row', alignItems: 'center', height: 44, paddingHorizontal: 12 }}>
+      <View style={{ minWidth: 64, alignItems: 'flex-start' }}>
+        {leading === 'back' ? (
+          <Pressable onPress={onBack ?? (() => router.back())} hitSlop={12} accessibilityRole="button" accessibilityLabel="Go back">
+            <Ionicons name="chevron-back" size={24} color={designTokens.accent} />
+          </Pressable>
+        ) : leading === 'none' ? null : (
+          leading
+        )}
+      </View>
+      <Text numberOfLines={1} accessibilityRole="header" style={{ flex: 1, textAlign: 'center', ...typeScale.screenTitle, color: designTokens.textPrimary }}>
         {title}
       </Text>
-
-      <View style={{ minWidth: 48, alignItems: 'flex-end' }}>{right ?? null}</View>
+      <View style={{ minWidth: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 16 }}>{right ?? null}</View>
     </View>
   );
 }
-

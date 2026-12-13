@@ -12,15 +12,16 @@ type Props<S extends string, F extends string> = {
   sortOptions: Option<S>[];
   sort: S;
   onSort: (value: S) => void;
-  filterOptions: Option<F>[];
-  filter: F;
-  onFilter: (value: F) => void;
+  /** Leave out when the screen shows its own filter control. */
+  filterOptions?: Option<F>[];
+  filter?: F;
+  onFilter?: (value: F) => void;
 };
 
 function Row<T extends string>({label, options, value, onChange}: {label: string; options: Option<T>[]; value: T; onChange: (v: T) => void}) {
   return (
-    <View style={{gap: 10}}>
-      <Text style={{color: designTokens.textSecondary, fontSize: 13, fontWeight: '600'}}>{label}</Text>
+    <View style={{gap: 12}}>
+      <Text style={{color: designTokens.textSecondary, fontSize: 13}}>{label}</Text>
       <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
         {options.map(o => (
           <SelectChip key={o.value} label={o.label} active={o.value === value} onPress={() => onChange(o.value)} />
@@ -30,13 +31,14 @@ function Row<T extends string>({label, options, value, onChange}: {label: string
   );
 }
 
-/** Sort + filter in one sheet; changes apply immediately. */
-export function ListOptionsSheet<S extends string, F extends string>(props: Props<S, F>) {
+/** Sort (+ optional filter) in one sheet; changes apply immediately. */
+export function ListOptionsSheet<S extends string, F extends string = never>(props: Props<S, F>) {
+  const {filterOptions, filter, onFilter} = props;
   return (
-    <Sheet visible={props.visible} onClose={props.onClose} title="Sort & filter">
-      <View style={{paddingHorizontal: 20, paddingBottom: 20, gap: 22}}>
+    <Sheet visible={props.visible} onClose={props.onClose} title={filterOptions ? 'Sort & filter' : 'Sort'}>
+      <View style={{paddingHorizontal: 20, paddingBottom: 20, gap: 24}}>
         <Row label="Sort by" options={props.sortOptions} value={props.sort} onChange={props.onSort} />
-        <Row label="Show" options={props.filterOptions} value={props.filter} onChange={props.onFilter} />
+        {filterOptions && filter !== undefined && onFilter ? <Row label="Show" options={filterOptions} value={filter} onChange={onFilter} /> : null}
       </View>
     </Sheet>
   );

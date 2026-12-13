@@ -12,26 +12,30 @@ type RowProps = {
   icon?: keyof typeof Ionicons.glyphMap;
   text: string;
   placeholder?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 };
 
 /** Field-looking row showing the current choice; tapping opens a sheet. */
-export function SelectRow({icon, text, placeholder, onPress}: RowProps) {
+export function SelectRow({icon, text, placeholder, disabled, onPress}: RowProps) {
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        gap: 12,
+        height: 56,
         backgroundColor: designTokens.field,
+        borderWidth: 1,
+        borderColor: designTokens.surfaceBorder,
         borderRadius: radius.md,
         paddingHorizontal: 16,
-        paddingVertical: 14,
       }}>
       {icon ? <Ionicons name={icon} size={18} color={designTokens.textSecondary} /> : null}
-      <Text numberOfLines={1} style={{flex: 1, color: placeholder ? designTokens.textTertiary : designTokens.textPrimary, fontSize: 16}}>
+      <Text numberOfLines={1} style={{flex: 1, color: placeholder ? designTokens.textTertiary : designTokens.textPrimary, fontSize: 15}}>
         {text}
       </Text>
       <Ionicons name="chevron-down" size={16} color={designTokens.textTertiary} />
@@ -95,8 +99,8 @@ export function MultiSelectField({title, icon, options, values, onChange, emptyT
                   accessibilityState={{checked: active}}
                   style={{flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16}}>
                   {option.icon ? <Ionicons name={option.icon} size={20} color={designTokens.textSecondary} /> : null}
-                  <Text style={{flex: 1, color: designTokens.textPrimary, fontSize: 16}}>{option.label}</Text>
-                  <Ionicons name={active ? 'checkbox' : 'square-outline'} size={20} color={designTokens.textSecondary} />
+                  <Text style={{flex: 1, color: designTokens.textPrimary, fontSize: 15}}>{option.label}</Text>
+                  <Ionicons name={active ? 'checkbox' : 'square-outline'} size={20} color={active ? designTokens.accent : designTokens.textTertiary} />
                 </Pressable>
                 {index < options.length - 1 ? <Divider /> : null}
               </View>

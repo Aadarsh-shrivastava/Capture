@@ -1,12 +1,12 @@
+import {Ionicons} from '@expo/vector-icons';
 import {Text, View} from 'react-native';
 
-import {Grain} from '@/ui/Grain';
 import {Pressable} from '@/ui/HapticPressable';
 import {isItemMascot, ItemMascot} from '@/mascot';
-import {IconTile} from '@/ui/components/Primitives';
+import {TypeDot} from '@/ui/components/List';
 import {designTokens, radius} from '@/ui/designTokens';
 import {formatRelativeDay} from '@/ui/formatDateTime';
-import {getItemTypeConfig} from '@/ui/itemTypeConfig';
+import {getItemTypeConfig, typeColor} from '@/ui/itemTypeConfig';
 
 type ItemCardProps = {
   title: string;
@@ -14,7 +14,7 @@ type ItemCardProps = {
   createdAt: string;
   /** Replaces the type's name in the meta line (e.g. "To do"). */
   label?: string;
-  /** Sticker key; shown instead of the type icon when set. */
+  /** Sticker key; shown instead of the type dot when set. */
   mascot?: string | null;
   /** Extra meta shown after the date, e.g. a due label. */
   meta?: string | null;
@@ -22,7 +22,7 @@ type ItemCardProps = {
   onLongPress?: () => void;
 };
 
-/** Rounded card row for item lists — icon tile, title, meta line. */
+/** Flat item row — type dot (or sticker), title, meta line. Prefer ListGroup + ListRow in new lists. */
 export function ItemCard({title, typeName, createdAt, label, mascot, meta, onPress, onLongPress}: ItemCardProps) {
   const config = getItemTypeConfig(typeName);
   const metaLine = [label ?? config.label, meta || formatRelativeDay(createdAt)].filter(Boolean).join(' · ');
@@ -31,24 +31,24 @@ export function ItemCard({title, typeName, createdAt, label, mascot, meta, onPre
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
+      pressScale={false}
       accessibilityRole={onPress ? 'button' : undefined}
       style={({pressed}) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        padding: 14,
-        borderRadius: radius.lg,
-        backgroundColor: pressed ? designTokens.cardPressed : designTokens.card,
+        gap: 12,
+        minHeight: 52,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        backgroundColor: pressed ? designTokens.cardPressed : 'transparent',
       })}>
-      {isItemMascot(mascot) ? <ItemMascot mascot={mascot} size={40} /> : <IconTile icon={config.icon} size={40} />}
+      {isItemMascot(mascot) ? <ItemMascot mascot={mascot} size={32} /> : <TypeDot color={typeColor(typeName)} />}
 
-      <View style={{flex: 1}}>
-        <Text
-          numberOfLines={2}
-          style={{color: designTokens.textPrimary, fontSize: 16, fontWeight: '500'}}>
+      <View style={{flex: 1, gap: 2}}>
+        <Text numberOfLines={2} style={{color: designTokens.textPrimary, fontSize: 15, lineHeight: 22}}>
           {title}
         </Text>
-        <Text style={{color: designTokens.textTertiary, fontSize: 13, marginTop: 3}}>
+        <Text numberOfLines={1} style={{color: designTokens.textSecondary, fontSize: 13, lineHeight: 18}}>
           {metaLine}
         </Text>
       </View>
@@ -56,44 +56,44 @@ export function ItemCard({title, typeName, createdAt, label, mascot, meta, onPre
   );
 }
 
-type TypeGridCardProps = {
+type TypeTileProps = {
   typeName: string;
   count: number;
   onPress: () => void;
 };
 
-/** Small square card for the Library grid. */
 /** "3 items" / "1 item"; empty for 0. */
 export function itemCountLabel(count: number): string {
   return count > 0 ? `${count} ${count === 1 ? 'item' : 'items'}` : '';
 }
 
-export function TypeGridCard({typeName, count, onPress}: TypeGridCardProps) {
+/** Library tile: count and chevron on top, type dot and name at the bottom. */
+export function TypeTile({typeName, count, onPress}: TypeTileProps) {
   const config = getItemTypeConfig(typeName);
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={`${config.plural}, ${count}`}
       style={({pressed}) => ({
-        flex: 1,
-        aspectRatio: 1,
-        padding: 12,
-        borderRadius: radius.lg,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
+        height: 72,
+        padding: 16,
+        justifyContent: 'space-between',
+        borderRadius: radius.md + 2,
+        borderWidth: 1,
+        borderColor: designTokens.surfaceBorder,
         backgroundColor: pressed ? designTokens.cardPressed : designTokens.card,
-        experimental_backgroundImage: pressed ? undefined : designTokens.cardGradient,
-        boxShadow: designTokens.cardShadow,
       })}>
-      <Grain radius={radius.lg} />
-      <IconTile icon={config.icon} size={36} />
-      <View style={{alignItems: 'center', gap: 2}}>
-        <Text numberOfLines={1} style={{color: designTokens.white, fontSize: 15, fontWeight: '700'}}>
+      <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start'}}>
+        <Text style={{color: designTokens.textPrimary, fontSize: 20, lineHeight: 24, fontWeight: '500', fontVariant: ['tabular-nums']}}>{count}</Text>
+        <Ionicons name="chevron-forward" size={16} color={designTokens.textTertiary} />
+      </View>
+      <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+        <TypeDot color={typeColor(typeName)} />
+        <Text numberOfLines={1} style={{flex: 1, color: designTokens.textPrimary, fontSize: 16, lineHeight: 20, fontWeight: '500'}}>
           {config.plural}
         </Text>
-        <Text style={{color: designTokens.textTertiary, fontSize: 12, minHeight: 15}}>{itemCountLabel(count)}</Text>
       </View>
     </Pressable>
   );

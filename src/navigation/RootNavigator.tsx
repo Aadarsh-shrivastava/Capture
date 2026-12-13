@@ -4,6 +4,7 @@ import { GroupPage, GroupsListScreen } from '@/groups';
 import { EditItemTypeScreen, ItemTypesScreen } from '@/itemTypes';
 import { AppearanceScreen } from '@/screens/AppearanceScreen/AppearanceScreen';
 import { SearchScreen } from '@/search';
+import { CaptureScreen } from '@/capture/CaptureScreen';
 import { CreateItemScreen } from '@/screens/CreateItemScreen/CreateItemScreen';
 import { FocusScreen } from '@/screens/FocusScreen/FocusScreen';
 import { ItemDetailScreen } from '@/screens/ItemDetailScreen/ItemDetailScreen';
@@ -18,10 +19,10 @@ const Stack = createNativeStackNavigator();
 export function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {/* Focus is home: what to do right now. Thoughts and Library are pushed on top, with a back button. */}
-      <Stack.Screen name="Focus" component={FocusScreen} />
-      <Stack.Screen name="Thoughts" component={ThoughtsScreen} />
-      <Stack.Screen name="Library" component={ItemsScreen} />
+      {/* Today, Thoughts and Library are the tab bar's roots: switching resets the stack, no animation. */}
+      <Stack.Screen name="Focus" options={{animation: 'none'}} component={FocusScreen} />
+      <Stack.Screen name="Thoughts" options={{animation: 'none'}} component={ThoughtsScreen} />
+      <Stack.Screen name="Library" options={{animation: 'none'}} component={ItemsScreen} />
       <Stack.Screen name="CreateItem" component={CreateItemScreen} />
       <Stack.Screen name="LibraryList" component={ListScreen} />
       <Stack.Screen name="Groups" component={GroupsListScreen} />
@@ -29,6 +30,7 @@ export function RootNavigator() {
       <Stack.Screen name="GroupDetail" component={GroupPage} />
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="Search" component={SearchScreen} />
+      <Stack.Screen name="Capture" options={{ presentation: 'modal' }} component={CaptureScreen} />
       <Stack.Screen name="ItemTypes" component={ItemTypesScreen} />
       <Stack.Screen name="Appearance" component={AppearanceScreen} />
       <Stack.Screen name="EditItemType" component={EditItemTypeScreen} />

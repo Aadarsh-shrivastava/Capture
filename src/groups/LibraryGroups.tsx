@@ -1,28 +1,17 @@
-import {Ionicons} from '@expo/vector-icons';
 import {useFocusEffect, useRouter} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
-import {ScrollView, Text, View} from 'react-native';
+import {Text, View} from 'react-native';
 
 import type {GroupWithCount} from '@/models/group';
 import {useDataVersionStore} from '@/store/dataVersionStore';
-import {designTokens, radius} from '@/ui/designTokens';
-import {itemCountLabel} from '@/ui/components/ItemCard';
+import {designTokens} from '@/ui/designTokens';
+import {ListGroup, ListRow} from '@/ui/components/List';
 import {Pressable} from '@/ui/HapticPressable';
 
 import {EditGroupSheet} from './EditGroupSheet';
 import {groupsService} from './service';
 
-const CARD = {
-  width: 116,
-  height: 108,
-  padding: 12,
-  gap: 8,
-  borderRadius: radius.lg,
-  alignItems: 'center' as const,
-  justifyContent: 'center' as const,
-};
-
-/** "Groups" row for the Library: one card per group plus a New card. */
+/** "Groups" section for the Library: a row per group, with See all and New links. */
 export function LibraryGroups() {
   const router = useRouter();
   const [groups, setGroups] = useState<GroupWithCount[]>([]);
@@ -36,40 +25,35 @@ export function LibraryGroups() {
   useEffect(load, [load, version]);
 
   return (
-    <View style={{marginTop: 28}}>
-      <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12}}>
-        <Text style={{color: designTokens.textPrimary, fontSize: 17, fontWeight: '600'}}>Groups</Text>
-        <Pressable onPress={() => router.push('/groups')} hitSlop={10}>
-          <Text style={{color: designTokens.textSecondary, fontSize: 14}}>See all</Text>
-        </Pressable>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 12}}>
+    <View>
+      <ListGroup
+        label="Groups"
+        inset={60}
+        labelAction={
+          <View style={{flexDirection: 'row', gap: 16}}>
+            <Pressable onPress={() => router.push('/groups')} hitSlop={10} accessibilityRole="button">
+              <Text style={{color: designTokens.textSecondary, fontSize: 15}}>See all</Text>
+            </Pressable>
+            <Pressable onPress={() => setCreating(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="New group">
+              <Text style={{color: designTokens.accent, fontSize: 15, fontWeight: '500'}}>New</Text>
+            </Pressable>
+          </View>
+        }>
         {groups.map(group => (
-          <Pressable
+          <ListRow
             key={group.id}
+            title={group.name}
+            leading={
+              <View style={{width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: designTokens.chip}}>
+                <Text style={{color: designTokens.textSecondary, fontSize: 14, fontWeight: '500'}}>{group.name.charAt(0).toUpperCase()}</Text>
+              </View>
+            }
+            trailing={group.itemCount ? String(group.itemCount) : ''}
+            chevron
             onPress={() => router.push(`/group/${group.id}`)}
-            accessibilityRole="button"
-            style={({pressed}) => ({...CARD, backgroundColor: pressed ? designTokens.cardPressed : designTokens.card})}>
-            <Ionicons name="folder-outline" size={22} color={designTokens.textSecondary} />
-            <View style={{alignItems: 'center', gap: 2}}>
-              <Text numberOfLines={1} style={{color: designTokens.white, fontSize: 15, fontWeight: '700'}}>
-                {group.name}
-              </Text>
-              <Text style={{color: designTokens.textTertiary, fontSize: 12, minHeight: 15}}>
-                {itemCountLabel(group.itemCount)}
-              </Text>
-            </View>
-          </Pressable>
+          />
         ))}
-        <Pressable
-          onPress={() => setCreating(true)}
-          accessibilityRole="button"
-          accessibilityLabel="New group"
-          style={{...CARD, borderWidth: 1, borderStyle: 'dashed', borderColor: designTokens.surfaceBorder}}>
-          <Ionicons name="add" size={22} color={designTokens.textSecondary} />
-          <Text style={{color: designTokens.textSecondary, fontSize: 15}}>New group</Text>
-        </Pressable>
-      </ScrollView>
+      </ListGroup>
       <EditGroupSheet
         visible={creating}
         onClose={() => setCreating(false)}

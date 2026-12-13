@@ -2,64 +2,60 @@ import Storage from 'expo-sqlite/kv-store';
 
 /** Colour roles: `black` is the page, `white` the strongest foreground (text and fills on top of it). */
 const dark = {
-  accent: '#f5f5f5',
-  accentMuted: 'rgba(255, 255, 255, 0.1)',
-  accentSoft: 'rgba(255, 255, 255, 0.22)',
-  white: '#ffffff',
-  black: '#0a0a0a',
-  surface: '#131313',
-  surfaceRaised: '#1a1a1a',
-  surfaceBorder: 'rgba(255, 255, 255, 0.08)',
-  textPrimary: '#f5f5f5',
-  textSecondary: '#a1a1a1',
-  textTertiary: '#6b6b6b',
-  heatEmpty: 'rgba(255, 255, 255, 0.06)',
-  heatLow: 'rgba(255, 255, 255, 0.12)',
-  heatMid: 'rgba(255, 255, 255, 0.28)',
-  heatHigh: 'rgba(255, 255, 255, 0.48)',
+  /** Ember: the one accent. Primary actions, the selection, the number that matters. */
+  accent: '#ff7a5c',
+  accentMuted: 'rgba(255, 122, 92, 0.12)',
+  accentSoft: 'rgba(255, 122, 92, 0.24)',
+  white: '#efe9de',
+  black: '#161513',
+  surface: '#1c1a18',
+  surfaceRaised: '#262421',
+  surfaceBorder: 'rgba(239, 233, 222, 0.09)',
+  textPrimary: '#efe9de',
+  textSecondary: '#aaa398',
+  textTertiary: '#8a847a',
+  heatEmpty: 'rgba(239, 233, 222, 0.06)',
+  heatLow: 'rgba(255, 122, 92, 0.2)',
+  heatMid: 'rgba(255, 122, 92, 0.45)',
+  heatHigh: 'rgba(255, 122, 92, 0.8)',
 
-  /** Card / sheet surfaces used by the product design. */
-  card: '#171717',
-  cardPressed: '#1f1f1f',
-  sheet: '#121212',
-  chip: 'rgba(255, 255, 255, 0.07)',
-  divider: 'rgba(255, 255, 255, 0.07)',
-  field: '#1c1c1c',
+  /** Card / sheet surfaces: flat paper steps with a hairline, no glow. */
+  card: '#1c1a18',
+  cardPressed: '#262421',
+  sheet: '#1c1a18',
+  chip: 'rgba(239, 233, 222, 0.07)',
+  divider: 'rgba(239, 233, 222, 0.08)',
+  field: '#262421',
 
-  /** Soft top-left light over `card` (RN new-arch native gradient; `card` stays as the fallback colour). */
-  cardGradient: 'linear-gradient(160deg, #232323 0%, #171717 55%, #111111 100%)',
-  cardShadow: '0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-  /** The big Now / come-back card: deeper than a plain card. */
-  heroShadow: '0 24px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+  /** Depth on dark comes from surface steps and hairlines; the hero card alone floats. */
+  heroShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
 };
 
 export type Palette = Record<keyof typeof dark, string>;
 
 const light: Palette = {
-  accent: '#141414',
-  accentMuted: 'rgba(0, 0, 0, 0.06)',
-  accentSoft: 'rgba(0, 0, 0, 0.16)',
-  white: '#141414',
-  black: '#f6f5f2',
+  accent: '#c23e22',
+  accentMuted: 'rgba(194, 62, 34, 0.08)',
+  accentSoft: 'rgba(194, 62, 34, 0.18)',
+  white: '#1f1b16',
+  black: '#f7f5f1',
   surface: '#ffffff',
-  surfaceRaised: '#ffffff',
-  surfaceBorder: 'rgba(0, 0, 0, 0.09)',
-  textPrimary: '#141414',
-  textSecondary: '#5a5a5a',
-  textTertiary: '#8c8c8c',
-  heatEmpty: 'rgba(0, 0, 0, 0.05)',
-  heatLow: 'rgba(0, 0, 0, 0.12)',
-  heatMid: 'rgba(0, 0, 0, 0.28)',
-  heatHigh: 'rgba(0, 0, 0, 0.5)',
+  surfaceRaised: '#efece6',
+  surfaceBorder: 'rgba(31, 27, 22, 0.09)',
+  textPrimary: '#1f1b16',
+  textSecondary: '#5e554a',
+  textTertiary: '#7b7266',
+  heatEmpty: 'rgba(31, 27, 22, 0.05)',
+  heatLow: 'rgba(194, 62, 34, 0.18)',
+  heatMid: 'rgba(194, 62, 34, 0.42)',
+  heatHigh: 'rgba(194, 62, 34, 0.75)',
   card: '#ffffff',
-  cardPressed: '#efeeea',
+  cardPressed: '#efece6',
   sheet: '#ffffff',
-  chip: 'rgba(0, 0, 0, 0.05)',
-  divider: 'rgba(0, 0, 0, 0.07)',
-  field: '#efeeea',
-  cardGradient: 'linear-gradient(160deg, #ffffff 0%, #fbfaf8 55%, #f2f1ed 100%)',
-  cardShadow: '0 8px 20px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
-  heroShadow: '0 14px 32px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+  chip: 'rgba(31, 27, 22, 0.05)',
+  divider: 'rgba(31, 27, 22, 0.08)',
+  field: '#efece6',
+  heroShadow: '0 8px 24px rgba(31, 27, 22, 0.08), 0 1px 2px rgba(31, 27, 22, 0.05)',
 };
 
 const midnight: Palette = {
@@ -84,9 +80,7 @@ const midnight: Palette = {
   chip: 'rgba(180, 200, 255, 0.08)',
   divider: 'rgba(180, 200, 255, 0.08)',
   field: '#18213a',
-  cardGradient: 'linear-gradient(160deg, #1d2742 0%, #131b30 55%, #0e1426 100%)',
-  cardShadow: '0 10px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-  heroShadow: '0 24px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+  heroShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
 };
 
 export const PALETTES = {dark, light, midnight} as const;
@@ -120,11 +114,11 @@ export const radius = {
 
 /** Shared type ramp for the redesigned screens. */
 export const typeScale = {
-  screenTitle: { fontSize: 34, fontWeight: '700' as const, letterSpacing: -0.8 },
-  itemTitle: { fontSize: 28, fontWeight: '700' as const, letterSpacing: -0.6 },
+  screenTitle: { fontSize: 17, fontWeight: '600' as const },
+  itemTitle: { fontSize: 20, fontWeight: '600' as const },
   sheetTitle: { fontSize: 17, fontWeight: '600' as const },
   cardTitle: { fontSize: 17, fontWeight: '600' as const },
-  rowTitle: { fontSize: 16, fontWeight: '500' as const },
+  rowTitle: { fontSize: 15, fontWeight: '500' as const },
   body: { fontSize: 15, fontWeight: '400' as const },
   caption: { fontSize: 13, fontWeight: '400' as const },
 } as const;

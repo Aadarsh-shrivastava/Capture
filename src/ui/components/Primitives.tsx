@@ -21,9 +21,9 @@ export function IconTile({
   icon,
   size = 44,
   iconSize,
-  color = designTokens.textPrimary,
+  color = designTokens.textSecondary,
   background = designTokens.chip,
-  rounded = radius.md,
+  rounded = radius.sm,
 }: IconTileProps) {
   return (
     <View
@@ -51,6 +51,12 @@ type ButtonProps = {
   compact?: boolean;
 };
 
+/** The HTML `.btn`: a 52pt capsule (44 compact), 17/600 (15 compact). */
+function buttonFrame(compact?: boolean): ViewStyle {
+  const height = compact ? 44 : 52;
+  return {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height, borderRadius: height / 2, paddingHorizontal: 20};
+}
+
 export function PrimaryButton({label, onPress, icon, loading, disabled, style, compact}: ButtonProps) {
   const inactive = disabled || loading;
 
@@ -60,31 +66,23 @@ export function PrimaryButton({label, onPress, icon, loading, disabled, style, c
       disabled={inactive}
       accessibilityRole="button"
       style={({pressed}) => [
-        {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: compact ? 6 : 10,
-          height: compact ? 38 : 54,
-          borderRadius: compact ? radius.sm : radius.md,
-          backgroundColor: designTokens.white,
-          opacity: inactive ? 0.45 : pressed ? 0.85 : 1,
-        },
+        buttonFrame(compact),
+        {backgroundColor: designTokens.accent, opacity: inactive ? 0.38 : pressed ? 0.85 : 1},
         style,
       ]}>
       {loading ? (
         <ActivityIndicator color={designTokens.black} />
       ) : (
         <>
-          {icon ? <Ionicons name={icon} size={compact ? 15 : 18} color={designTokens.black} /> : null}
-          <Text style={{color: designTokens.black, fontSize: compact ? 14 : 16, fontWeight: '600'}}>{label}</Text>
+          {icon ? <Ionicons name={icon} size={compact ? 16 : 18} color={designTokens.black} /> : null}
+          <Text style={{color: designTokens.black, fontSize: compact ? 15 : 17, fontWeight: '600'}}>{label}</Text>
         </>
       )}
     </Pressable>
   );
 }
 
-export function SecondaryButton({label, onPress, icon, loading, disabled, style}: ButtonProps) {
+export function SecondaryButton({label, onPress, icon, loading, disabled, style, compact}: ButtonProps) {
   const inactive = disabled || loading;
 
   return (
@@ -93,15 +91,12 @@ export function SecondaryButton({label, onPress, icon, loading, disabled, style}
       disabled={inactive}
       accessibilityRole="button"
       style={({pressed}) => [
+        buttonFrame(compact),
         {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 10,
-          height: 54,
-          borderRadius: radius.md,
           backgroundColor: pressed ? designTokens.cardPressed : designTokens.card,
-          opacity: inactive ? 0.45 : 1,
+          borderWidth: 1,
+          borderColor: designTokens.surfaceBorder,
+          opacity: inactive ? 0.38 : 1,
         },
         style,
       ]}>
@@ -109,8 +104,8 @@ export function SecondaryButton({label, onPress, icon, loading, disabled, style}
         <ActivityIndicator color={designTokens.textPrimary} />
       ) : (
         <>
-          {icon ? <Ionicons name={icon} size={18} color={designTokens.textPrimary} /> : null}
-          <Text style={{color: designTokens.textPrimary, fontSize: 16, fontWeight: '600'}}>{label}</Text>
+          {icon ? <Ionicons name={icon} size={compact ? 16 : 18} color={designTokens.textPrimary} /> : null}
+          <Text style={{color: designTokens.textPrimary, fontSize: compact ? 15 : 17, fontWeight: '600'}}>{label}</Text>
         </>
       )}
     </Pressable>

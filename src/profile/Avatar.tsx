@@ -23,13 +23,11 @@ export function Avatar({size}: {size: number}) {
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: designTokens.surfaceRaised,
-        borderWidth: 1,
-        borderColor: designTokens.surfaceBorder,
       }}>
       {uri ? (
         <Image source={{uri}} style={{width: size, height: size}} />
       ) : text ? (
-        <Text style={{color: designTokens.textPrimary, fontSize: size * 0.42, fontWeight: '600'}}>{text}</Text>
+        <Text style={{color: designTokens.textPrimary, fontSize: size * 0.38, fontWeight: '500'}}>{text}</Text>
       ) : (
         <MascotFace size={size} />
       )}

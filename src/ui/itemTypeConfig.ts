@@ -70,6 +70,20 @@ export function getItemTypeConfig(typeName: string): ItemTypeConfig {
   return custom?.icon ? {...base, icon: custom.icon as ItemTypeConfig['icon']} : base;
 }
 
+/** The type's dot colour: the signature that tells a task from a note at a glance. Read at render time (palettes swap). */
+export function typeColor(typeName: string): string {
+  switch (typeName) {
+    case 'Task':
+      return designTokens.accent;
+    case 'Journal':
+      return '#2f9bb3';
+    case 'Idea':
+      return '#c98a0c';
+    default:
+      return designTokens.textTertiary;
+  }
+}
+
 export const ITEM_TYPE_ORDER: BuiltInTypeName[] = ['Task', 'Note', 'Journal', 'Idea'];
 
 /** Built-in types first, then custom ones in creation order. */

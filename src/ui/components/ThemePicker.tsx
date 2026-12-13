@@ -8,7 +8,7 @@ import {Pressable} from '@/ui/HapticPressable';
 export function ThemePicker() {
   const {themeName, setTheme} = useThemeStore();
   return (
-    <View style={{flexDirection: 'row', gap: 10}}>
+    <View style={{flexDirection: 'row', gap: 8}}>
       {(Object.keys(PALETTES) as PaletteName[]).map(name => {
         const p = PALETTES[name];
         const active = name === themeName;

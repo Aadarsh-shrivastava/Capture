@@ -3,7 +3,7 @@ import {useRef, type ReactNode} from 'react';
 import {Text, View} from 'react-native';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 
-import {designTokens, radius} from '@/ui/designTokens';
+import {designTokens} from '@/ui/designTokens';
 
 type SwipeAction = {
   label: string;
@@ -29,12 +29,11 @@ function ActionPanel({action, align}: {action: SwipeAction; align: 'flex-start' 
         justifyContent: 'center',
         alignItems: align,
         paddingHorizontal: 20,
-        borderRadius: radius.md,
         backgroundColor: designTokens.surfaceRaised,
       }}>
       <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
         <Ionicons name={action.icon} size={18} color={designTokens.textPrimary} />
-        <Text style={{color: designTokens.textPrimary, fontSize: 14, fontWeight: '600'}}>{action.label}</Text>
+        <Text style={{color: designTokens.textPrimary, fontSize: 15, fontWeight: '500'}}>{action.label}</Text>
       </View>
     </View>
   );

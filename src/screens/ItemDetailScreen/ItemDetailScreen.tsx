@@ -13,14 +13,28 @@ import { isRepeatUnit, repeatLabel } from '@/recurrence';
 import { completeTask, deleteItem, setTaskStatus } from '@/taskActions';
 import { ScreenShell } from '@/components/ScreenShell/ScreenShell';
 import type { ItemFull } from '@/models/behaviorData';
-import { PrimaryButton } from '@/ui/components/Primitives';
-import { designTokens, formatRelativeDay } from '@/ui/designTokens';
+import { groupApi } from '@/api/groupApi';
+import { GROUPS_ENABLED } from '@/groups';
+import type { Group } from '@/models/group';
+import { ListGroup, ListRow, TypeDot } from '@/ui/components/List';
+import { PrimaryButton, SecondaryButton } from '@/ui/components/Primitives';
+import { designTokens, formatRelativeDay, typeScale } from '@/ui/designTokens';
+import { getBodyFieldLabel, getItemTypeConfig, typeColor } from '@/ui/itemTypeConfig';
 import { formatDateTimeForDisplay } from '@/ui/formatDateTime';
 import { priorityFromImportance, priorityLabel, URGENT_THRESHOLD } from '@/services/itemDetailService';
 import { useDataVersionStore } from '@/store/dataVersionStore';
 import { useThemeStore } from '@/store/themeStore';
 
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const pillStyle = {
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  gap: 6,
+  height: 28,
+  paddingHorizontal: 12,
+  borderRadius: 14,
+};
 
 export function ItemDetailScreen() {
   const { theme } = useThemeStore();
@@ -34,6 +48,7 @@ export function ItemDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [completing, setCompleting] = useState(false);
+  const [groups, setGroups] = useState<Group[]>([]);
 
   const loadItem = useCallback(async () => {
     if (Number.isNaN(itemId)) {
@@ -45,6 +60,7 @@ export function ItemDetailScreen() {
       setError(null);
       const full = await itemApi.getItemFull(itemId);
       setItem(full);
+      if (GROUPS_ENABLED) setGroups(await groupApi.getGroups());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load item');
     }
@@ -108,9 +124,24 @@ export function ItemDetailScreen() {
     doable && (item.urgency ?? 0) >= URGENT_THRESHOLD ? 'Urgent' : '',
   ].filter(Boolean);
 
+  const color = typeColor(item.typeName);
+  const completed = doable?.status === 'completed';
+  const repeatText = isRepeatUnit(repeatUnit)
+    ? repeatDays.length
+      ? repeatDays.map((d) => WEEKDAY_NAMES[d]).join(', ')
+      : repeatLabel(repeatUnit)
+    : 'Never';
+  const groupName = groups.find((g) => item.groupIds.includes(g.id))?.name ?? 'None';
+  const edit = () => router.push(`/create-item?id=${item.id}`);
+  const pills = [
+    dueAt ? formatDateTimeForDisplay(dueAt) : '',
+    completed ? 'Completed' : '',
+    ...meta,
+  ].filter(Boolean);
+
   return (
     <ScreenShell
-      title={item.typeName}
+      title=""
       leading="back"
       right={
         <Pressable onPress={() => setMenuOpen(true)} hitSlop={12} accessibilityLabel="More options">
@@ -118,111 +149,86 @@ export function ItemDetailScreen() {
         </Pressable>
       }
     >
-      <ScrollView
-        contentContainerStyle={{
-          paddingHorizontal: spacing.marginMobile,
-          paddingTop: spacing.stackSm,
-          paddingBottom: spacing.stackLg,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4, marginBottom: 8 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+        {/* Title lives here, not in the header, so long titles wrap instead of truncating next to the mascot. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 4 }}>
           {isItemMascot(item.mascot) ? <ItemMascot mascot={item.mascot} size={44} /> : null}
-          <Text
-            style={{
-              flex: 1,
-              color: designTokens.textPrimary,
-              fontSize: 28,
-              fontWeight: '600',
-              letterSpacing: -0.4,
-              lineHeight: 34,
-            }}
-          >
+          <Text accessibilityRole="header" style={{ flex: 1, ...typeScale.itemTitle, lineHeight: 26, color: designTokens.textPrimary }}>
             {item.title}
           </Text>
         </View>
 
-        <Text style={{ color: designTokens.textTertiary, fontSize: 13, marginBottom: 16 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20, paddingTop: 12 }}>
+          <View style={[pillStyle, { backgroundColor: `${color}24` }]}>
+            <TypeDot color={color} />
+            <Text style={{ color, fontSize: 14, fontWeight: '500' }}>{getItemTypeConfig(item.typeName).label}</Text>
+          </View>
+          {pills.map((label) => (
+            <View key={label} style={[pillStyle, { backgroundColor: designTokens.chip }]}>
+              <Text style={{ color: designTokens.textPrimary, fontSize: 14, fontWeight: '500', fontVariant: ['tabular-nums'] }}>{label}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={{ color: designTokens.textTertiary, fontSize: 13, paddingHorizontal: 20, paddingTop: 12 }}>
           {formatRelativeDay(item.createdAt)}
-          {doable?.status === 'completed' ? ' · Completed' : ''}
         </Text>
 
-        {doable?.status === 'completed' ? <Mascot pose="wink" width={110} style={{ alignSelf: 'center', marginBottom: 12 }} /> : null}
+        {completed ? <Mascot pose="wink" width={110} style={{ alignSelf: 'center', marginTop: 16 }} /> : null}
 
-        {dueAt ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <Ionicons name="calendar-outline" size={16} color={designTokens.textSecondary} />
-            <Text style={{ color: designTokens.textSecondary, fontSize: 15 }}>
-              {formatDateTimeForDisplay(dueAt)}
-              {isRepeatUnit(repeatUnit) ? ` · Repeats ${repeatDays.length ? repeatDays.map((d) => WEEKDAY_NAMES[d]).join(', ') : repeatLabel(repeatUnit).toLowerCase()}` : ''}
-            </Text>
+        {item.content ? (
+          <View
+            style={{
+              marginHorizontal: 16,
+              marginTop: 24,
+              paddingVertical: 16,
+              paddingHorizontal: 20,
+              borderRadius: 16,
+              backgroundColor: designTokens.card,
+              borderWidth: 1,
+              borderColor: designTokens.surfaceBorder,
+            }}
+          >
+            <Text style={{ color: designTokens.textTertiary, fontSize: 13, marginBottom: 8 }}>{getBodyFieldLabel(item.typeName)}</Text>
+            <Text style={{ color: designTokens.textSecondary, fontSize: 15, lineHeight: 24 }}>{item.content}</Text>
           </View>
         ) : null}
 
-        {visitable?.url ? (
-          <Pressable
-            onPress={() => Linking.openURL(visitable.url)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}
-          >
-            <Ionicons name="link-outline" size={16} color={designTokens.textSecondary} />
-            <Text numberOfLines={1} style={{ flex: 1, color: designTokens.textPrimary, fontSize: 15, textDecorationLine: 'underline' }}>
-              {visitable.url}
-            </Text>
-          </Pressable>
-        ) : null}
+        <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
+          <ChecklistView itemId={item.id} data={item.behaviorData.Divisible} />
+        </View>
 
-        <ChecklistView itemId={item.id} data={item.behaviorData.Divisible} />
+        <View style={{ paddingHorizontal: 16 }}>
+          <ListGroup>
+            {visitable?.url ? (
+              <ListRow
+                title={visitable.url}
+                leading={<Ionicons name="link-outline" size={18} color={designTokens.textSecondary} />}
+                onPress={() => Linking.openURL(visitable.url)}
+              />
+            ) : null}
+            {doable ? <ListRow title="Repeat" trailing={repeatText} chevron onPress={edit} /> : null}
+            {GROUPS_ENABLED ? <ListRow title="Group" trailing={groupName} chevron onPress={edit} /> : null}
+            <ListRow
+              title="Tags"
+              trailing={item.tagNames.length ? item.tagNames.map((tag) => `#${tag}`).join(' ') : 'None'}
+              chevron
+              onPress={edit}
+            />
+          </ListGroup>
+        </View>
 
-        {meta.length > 0 ? (
-          <Text style={{ color: designTokens.textTertiary, fontSize: 13, marginBottom: 16 }}>
-            {meta.join(' · ')}
-          </Text>
-        ) : null}
-
-        {item.content ? (
-          <Text style={{ color: designTokens.textSecondary, fontSize: 16, lineHeight: 24, marginBottom: 20 }}>
-            {item.content}
-          </Text>
-        ) : null}
-
-        {item.tagNames.length > 0 ? (
-          <>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-              {item.tagNames.map((tag) => (
-                <View
-                  key={tag}
-                  style={{
-                    borderWidth: 1,
-                    borderColor: designTokens.surfaceBorder,
-                    borderRadius: 20,
-                    paddingHorizontal: 12,
-                    paddingVertical: 6,
-                  }}
-                >
-                  <Text style={{ color: designTokens.textSecondary, fontSize: 13 }}>#{tag}</Text>
-                </View>
-              ))}
-            </View>
-          </>
-        ) : null}
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 24 }}>
+          {doable && !completed ? (
+            <PrimaryButton label="Done" loading={completing} onPress={complete} style={{ flex: 1 }} />
+          ) : null}
+          <SecondaryButton label="Edit" onPress={edit} style={{ flex: 1 }} />
+        </View>
 
         {error ? (
-          <Text style={{ color: '#ff8a80', fontSize: 13, marginTop: 12 }}>{error}</Text>
+          <Text style={{ color: '#ff8a80', fontSize: 13, paddingHorizontal: 20, marginTop: 12 }}>{error}</Text>
         ) : null}
       </ScrollView>
-
-      {doable && doable.status !== 'completed' ? (
-        <View
-          style={{
-            paddingHorizontal: spacing.marginMobile,
-            paddingTop: 8,
-            paddingBottom: insets.bottom + 8,
-            borderTopWidth: 1,
-            borderTopColor: designTokens.divider,
-          }}
-        >
-          <PrimaryButton compact label="Complete" icon="checkmark" loading={completing} onPress={complete} />
-        </View>
-      ) : null}
 
       <OptionsSheet
         visible={menuOpen}
@@ -237,7 +243,7 @@ export function ItemDetailScreen() {
           { label: 'Delete', value: 'delete', icon: 'trash-outline' },
         ]}
         onSelect={(value) => {
-          if (value === 'edit') router.push(`/create-item?id=${item.id}`);
+          if (value === 'edit') edit();
           if (value === 'reopen') setTaskStatus(item.id, 'pending').catch(() => {});
           if (value === 'delete') remove();
         }}

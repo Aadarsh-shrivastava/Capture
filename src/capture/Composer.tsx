@@ -2,7 +2,7 @@ import {Ionicons} from '@expo/vector-icons';
 import {useIsFocused} from '@react-navigation/native';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Alert, Animated, Easing, Platform, Text, TextInput, View} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {TAB_BAR_HEIGHT, useTabBarBottom} from '@/components/TabBar/TabBar';
 
 import {useKeyboardHeight} from '@/hooks/useKeyboardHeight';
 import {useSpeechCapture} from '@/hooks/useSpeechCapture';
@@ -20,8 +20,10 @@ const SILENCE_MS = 2500;
 type Props = {
   /** Called after a thought is sent (e.g. show the Thoughts stream, where its bubble appears). */
   onSent?: () => void;
-  /** Laid over the screen at the bottom (no tab bar, or the keyboard is up) instead of sitting in the tab bar. */
+  /** A capsule floating just above the tab bar (or the keyboard), instead of sitting inline. */
   floating?: boolean;
+  /** Floating: distance from the bottom while the keyboard is down (default: just above the tab bar). */
+  inset?: number;
 };
 
 /**
@@ -29,8 +31,8 @@ type Props = {
  * bubble in the Thoughts stream that sorts itself — no capture screens. Widgets, Siri links and pull-to-capture point
  * here through the capture store.
  */
-export function Composer({onSent, floating = false}: Props) {
-  const insets = useSafeAreaInsets();
+export function Composer({onSent, floating = false, inset}: Props) {
+  const tabBarBottom = useTabBarBottom();
   const keyboard = useKeyboardHeight();
   const input = useRef<TextInput>(null);
   const [text, setText] = useState('');
@@ -139,22 +141,20 @@ export function Composer({onSent, floating = false}: Props) {
 
   const listening = speech.isListening || speech.isProcessing;
   // iOS keeps the bar above the keyboard by hand; Android resizes the window itself.
-  const lift = floating && Platform.OS === 'ios' ? keyboard : 0;
+  const lift = floating && Platform.OS === 'ios' && keyboard > 0 ? keyboard + 8 : inset ?? tabBarBottom + TAB_BAR_HEIGHT + 12;
 
   return (
     <View
       style={[
-        {flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 16, paddingTop: 10},
-        floating
-          ? {position: 'absolute', left: 0, right: 0, bottom: lift, paddingBottom: keyboard > 0 ? 10 : Math.max(insets.bottom, 12), backgroundColor: designTokens.black}
-          : {paddingBottom: 6},
+        {flexDirection: 'row', alignItems: 'flex-end', gap: 8, minHeight: 56, padding: 6, paddingLeft: 4, borderRadius: 28, backgroundColor: designTokens.sheet, borderWidth: 1, borderColor: designTokens.surfaceBorder},
+        floating ? {position: 'absolute', left: 16, right: 16, bottom: lift, boxShadow: designTokens.heroShadow} : {marginHorizontal: 16, marginBottom: 6},
       ]}>
       {listening ? (
         <>
-          <Pressable onPress={cancelVoice} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cancel recording" style={{height: 46, justifyContent: 'center'}}>
+          <Pressable onPress={cancelVoice} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cancel recording" style={{height: 44, paddingLeft: 12, justifyContent: 'center'}}>
             <Ionicons name="close" size={24} color={designTokens.textSecondary} />
           </Pressable>
-          <View style={{flex: 1, minHeight: 46, justifyContent: 'center', paddingHorizontal: 4}}>
+          <View style={{flex: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 4}}>
             <Text numberOfLines={3} style={{color: speech.displayText ? designTokens.textPrimary : designTokens.textTertiary, fontSize: 16, lineHeight: 22}}>
               {speech.displayText || 'Listening…'}
             </Text>
@@ -162,13 +162,13 @@ export function Composer({onSent, floating = false}: Props) {
           <Pressable onPress={finishVoice} accessibilityRole="button" accessibilityLabel="Stop recording">
             <Animated.View
               style={{
-                width: 46,
-                height: 46,
-                borderRadius: 23,
+                width: 44,
+                height: 44,
+                borderRadius: 22,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: designTokens.accent,
-                transform: [{scale: breath.interpolate({inputRange: [0, 1], outputRange: [1, 1.12]})}],
+                opacity: breath.interpolate({inputRange: [0, 1], outputRange: [1, 0.6]}),
               }}>
               <Ionicons name={speech.displayText ? 'checkmark' : 'mic'} size={22} color={designTokens.black} />
             </Animated.View>
@@ -180,36 +180,32 @@ export function Composer({onSent, floating = false}: Props) {
             ref={input}
             value={text}
             onChangeText={setText}
-            placeholder={groupName ? `Something for ${groupName}…` : "What's on your mind?"}
+            placeholder={groupName ? `Something for ${groupName}` : 'Capture a thought'}
             placeholderTextColor={designTokens.textTertiary}
             accessibilityLabel="Capture a thought"
             multiline
             style={{
               flex: 1,
-              minHeight: 46,
+              minHeight: 44,
               maxHeight: 140,
-              borderRadius: 23,
-              paddingHorizontal: 18,
+              paddingHorizontal: 16,
               paddingTop: 12,
               paddingBottom: 12,
-              fontSize: 16,
+              fontSize: 15,
               color: designTokens.textPrimary,
-              backgroundColor: designTokens.surfaceRaised,
-              borderWidth: 1,
-              borderColor: designTokens.surfaceBorder,
             }}
           />
           <Pressable
             onPress={text.trim() ? () => send(text) : startVoice}
             accessibilityRole="button"
             accessibilityLabel={text.trim() ? 'Send' : 'Speak a thought'}
-            style={{width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: designTokens.accent}}>
+            style={{width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: designTokens.accent}}>
             <Ionicons name={text.trim() ? 'arrow-up' : 'mic'} size={22} color={designTokens.black} />
           </Pressable>
         </>
       )}
       {hints.length > 0 || flying ? (
-        <View pointerEvents="none" style={{position: 'absolute', left: 16, right: 16, bottom: '100%', alignItems: 'flex-start', gap: 6, paddingBottom: 6}}>
+        <View pointerEvents="none" style={{position: 'absolute', left: 0, right: 0, bottom: '100%', alignItems: 'flex-start', gap: 6, paddingBottom: 8}}>
           {flying ? (
             <Animated.View
               style={{
@@ -232,8 +228,8 @@ export function Composer({onSent, floating = false}: Props) {
           {hints.length > 0 && !flying ? (
             <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 6}}>
               {hints.map(h => (
-                <View key={h} style={{paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: designTokens.surfaceRaised, borderWidth: 1, borderColor: designTokens.surfaceBorder}}>
-                  <Text style={{color: designTokens.textSecondary, fontSize: 12, fontWeight: '600'}}>{h}</Text>
+                <View key={h} style={{paddingHorizontal: 12, height: 28, justifyContent: 'center', borderRadius: 14, backgroundColor: designTokens.sheet, borderWidth: 1, borderColor: designTokens.surfaceBorder}}>
+                  <Text style={{color: designTokens.textSecondary, fontSize: 13, fontWeight: '500'}}>{h}</Text>
                 </View>
               ))}
             </View>
@@ -241,7 +237,7 @@ export function Composer({onSent, floating = false}: Props) {
         </View>
       ) : null}
       {speech.error && !listening ? (
-        <Text style={{position: 'absolute', left: 20, top: -16, color: '#e85', fontSize: 12}} numberOfLines={1}>
+        <Text style={{position: 'absolute', left: 20, top: -16, color: designTokens.accent, fontSize: 12}} numberOfLines={1}>
           {speech.error}
         </Text>
       ) : null}

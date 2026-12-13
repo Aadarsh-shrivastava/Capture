@@ -31,8 +31,7 @@ export function TypeBadge({ typeName, size = 'sm' }: TypeBadgeProps) {
         style={{
           color: designTokens.textPrimary,
           fontSize: isSmall ? 12 : 13,
-          fontWeight: '600',
-          letterSpacing: 0.3,
+          fontWeight: '500',
         }}
       >
         {config.label}

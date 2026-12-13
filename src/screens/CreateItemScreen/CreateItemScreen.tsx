@@ -98,7 +98,7 @@ export function CreateItemScreen() {
           borderTopWidth: 1,
           borderTopColor: designTokens.divider,
         }}>
-        <PrimaryButton compact label={isEditing ? 'Save' : 'Create item'} onPress={handleSave} loading={saving} />
+        <PrimaryButton label={isEditing ? 'Save' : 'Create item'} onPress={handleSave} loading={saving} />
       </View>
     </ScreenShell>
   );

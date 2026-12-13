@@ -29,23 +29,21 @@ export function PullComeBack({onDismiss, fallback = null}: {onDismiss: () => voi
   if (memo === undefined) return null;
   if (memo === null) return <>{fallback}</>;
 
-  const putAway = {label: 'PUT AWAY', icon: 'close' as const, onSwipe: onDismiss};
+  const putAway = {label: 'Put away', icon: 'close' as const, onSwipe: onDismiss};
   return (
     <SwipeCard
-      eyebrow="COME BACK"
+      eyebrow="Come back"
       badge={memo.typeName}
       title={memo.title}
       content={memo.content && memo.content !== memo.title ? memo.content : null}
       meta={`Saved ${moment(memo.createdAt).fromNow()}`}
-      mascot={memo.mascot}
-      fallbackPose="thinking"
       onPress={() => {
         act(memo, 'open').catch(() => {});
         router.push(`/item/${memo.itemId}`);
       }}
       right={putAway}
       left={putAway}
-      hint="swipe to put away"
+      hint="Swipe to put away"
     />
   );
 }

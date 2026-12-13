@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { Ref } from 'react';
 import { TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { designTokens, radius } from '@/ui/designTokens';
+import { designTokens } from '@/ui/designTokens';
 import { Pressable } from '@/ui/HapticPressable';
 
 type SearchBarProps = {
@@ -28,17 +28,19 @@ export function SearchBar({
         {
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 10,
-          backgroundColor: designTokens.field,
-          borderRadius: radius.md,
-          paddingHorizontal: 14,
-          height: 46,
+          gap: 8,
+          backgroundColor: designTokens.card,
+          borderWidth: 1,
+          borderColor: designTokens.surfaceBorder,
+          borderRadius: 22,
+          paddingHorizontal: 16,
+          height: 44,
           marginBottom: 16,
         },
         style,
       ]}
     >
-      <Ionicons name="search" size={16} color={designTokens.textTertiary} />
+      <Ionicons name="search" size={18} color={designTokens.textTertiary} />
       <TextInput
         ref={inputRef}
         value={value}

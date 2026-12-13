@@ -34,9 +34,7 @@ export function useAppStyles() {
     sectionLabel: {
       color: colors.onSurfaceVariant,
       fontSize: typography.labelSm.fontSize,
-      fontWeight: '600',
-      letterSpacing: 1,
-      textTransform: 'uppercase',
+      fontWeight: '500',
       marginBottom: spacing.stackSm,
       marginTop: spacing.stackLg,
     },

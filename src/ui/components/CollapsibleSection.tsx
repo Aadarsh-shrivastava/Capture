@@ -15,11 +15,11 @@ export function CollapsibleSection({label, count, defaultOpen = true, children}:
         onPress={() => setOpen(value => !value)}
         accessibilityRole="button"
         accessibilityState={{expanded: open}}
-        style={{flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 26, marginBottom: 10}}>
-        <Text style={{color: designTokens.textSecondary, fontSize: 14, fontWeight: '600'}}>{label}</Text>
-        <Text style={{color: designTokens.textTertiary, fontSize: 13}}>{count}</Text>
+        style={{flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, paddingTop: 24, paddingBottom: 8}}>
+        <Text style={{color: designTokens.textSecondary, fontSize: 13}}>{label}</Text>
+        <Text style={{color: designTokens.textTertiary, fontSize: 13, fontVariant: ['tabular-nums']}}>{count}</Text>
         <View style={{flex: 1}} />
-        <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={16} color={designTokens.textTertiary} />
+        <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={14} color={designTokens.textTertiary} />
       </Pressable>
       {open ? <Appear from="down">{children}</Appear> : null}
     </View>

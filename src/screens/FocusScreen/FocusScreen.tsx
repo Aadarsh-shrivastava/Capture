@@ -5,6 +5,7 @@ import {Alert, ScrollView, Text, View} from 'react-native';
 import {useFocusEffect, useRouter} from 'expo-router';
 
 import {DateSheet} from '@/components/sheets/DateSheet';
+import {useTabContentInset} from '@/components/TabBar/TabBar';
 import {TabScreenShell} from '@/components/TabScreenShell/TabScreenShell';
 import {useFocusData} from '@/hooks/useFocusData';
 import {useCaptureStore} from '@/store/captureStore';
@@ -14,7 +15,7 @@ import {GhostRow, useRepeatPreview} from '@/recurrence';
 import {PullComeBack, Suggestions} from '@/resurface';
 import {UpcomingView, useCurrentView, useViewStore, ViewPicker} from '@/views';
 import {useDayProgress} from '@/progress';
-import {Composer} from '@/capture/Composer';
+import {CaptureBar} from '@/capture/CaptureBar';
 import {QuickCheck} from '@/capture/QuickCheck';
 import type {FocusTask} from '@/models/focusTask';
 import {
@@ -27,10 +28,14 @@ import {
 import {Selectable} from '@/selection';
 import {completeTask, rescheduleTask} from '@/taskActions';
 import {SwipeRow} from '@/ui/components/SwipeRow';
+import {ListGroup} from '@/ui/components/List';
 import {CollapsibleSection} from '@/ui/components/CollapsibleSection';
 import {dueMoment, splitFocusDay, tasksForDay} from '@/domain/focusSections';
-import {designTokens, radius} from '@/ui/designTokens';
+import {designTokens} from '@/ui/designTokens';
 import {Pressable} from '@/ui/HapticPressable';
+
+/** Row dividers start at the title: 16 padding + 24 check + 12 gap. */
+const ROW_INSET = 52;
 
 /** How far down you pull from the top before letting go shows (or hides) the peek. */
 const PULL_TO_PEEK = 80;
@@ -72,6 +77,7 @@ export function FocusScreen() {
   }, [view.key, customDay]);
   const selected = useMemo(() => moment(selectedDate), [selectedDate]);
   const {linger, withLingering, isLingering} = useLingeringDone();
+  const contentInset = useTabContentInset();
   const isToday = selected.isSame(moment(), 'day');
   const progress = useDayProgress(selectedDate);
   // Repeating tasks also appear as ghosts (dimmed, not tappable) on the future days they'll land on.
@@ -143,7 +149,7 @@ export function FocusScreen() {
     if (isLingering(task.id)) {
       return (
         <SlideOut key={task.id} out>
-          <NextTaskRow task={task} onPress={() => {}} />
+          <NextTaskRow task={task} done onPress={() => {}} />
         </SlideOut>
       );
     }
@@ -162,7 +168,7 @@ export function FocusScreen() {
             onTrigger: () => openReschedule(task),
           }}>
           <Selectable item={task} bleed={8} onOpen={() => openTask(task)}>
-            {select => <NextTaskRow task={task} {...select} />}
+            {select => <NextTaskRow task={task} {...select} onComplete={() => complete(task)} />}
           </Selectable>
         </SwipeRow>
       </Appear>
@@ -177,15 +183,19 @@ export function FocusScreen() {
         icon: 'search',
         label: 'Search',
         onPress: () => router.push('/search'),
+      }}
+      action={{
+        icon: 'person-outline',
+        label: 'Profile',
+        onPress: () => router.push('/profile'),
       }}>
       {view.days > 1 ? (
         <UpcomingView days={view.days} />
       ) : (
         <ScrollView
           contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: 20,
-            paddingBottom: 120, // clear of the input bar
+            paddingHorizontal: 16,
+            paddingBottom: contentInset, // clear of the tab bar and capture bar
             flexGrow: 1,
           }}
           // Raw touches, not scroll events: Android has no overscroll, and this sees the drag even when nothing scrolls.
@@ -212,11 +222,11 @@ export function FocusScreen() {
 
           {peek !== null ? (
             // Pulled down: an old idea or note, on top of the Now card — only an edge of it shows underneath.
-            <Appear from="up" style={{marginTop: 20, marginBottom: now ? 10 : 0}}>
+            <Appear from="up" style={{marginTop: 16, marginBottom: now ? 12 : 0}}>
               {now && isToday && !loading ? (
                 <View
                   pointerEvents="none"
-                  style={{position: 'absolute', left: 14, right: 14, bottom: -10, height: 40, borderRadius: radius.xl, backgroundColor: designTokens.cardPressed, borderWidth: 1, borderColor: designTokens.surfaceBorder}}
+                  style={{position: 'absolute', left: 12, right: 12, bottom: -12, height: 40, borderRadius: 20, backgroundColor: designTokens.cardPressed, borderWidth: 1, borderColor: designTokens.surfaceBorder}}
                 />
               ) : null}
               <PullComeBack onDismiss={() => setPeek(null)} fallback={<PeekTip text={TIPS[peek]} onClose={() => setPeek(null)} />} />
@@ -225,7 +235,7 @@ export function FocusScreen() {
 
           {!loading && isToday && now && peek === null ? (
             // The next task fades in once the done one has swiped away (and again when the come-back is put away).
-            <Appear key={now.id} style={{marginTop: 20}}>
+            <Appear key={now.id} style={{marginTop: 16}}>
               <Selectable item={now} onOpen={() => openTask(now)}>
                 {select => (
                   <NowCard
@@ -257,13 +267,13 @@ export function FocusScreen() {
 
           {!loading && isToday && dayTasks.length === 0 ? <Suggestions /> : null}
 
-          {!loading && !isToday && dayList.length > 0 ? (
-            <View style={{marginTop: 20}}>{dayList.map(renderRow)}</View>
-          ) : null}
-
-          {!loading && previewTasks.length > 0 ? (
-            <View style={{marginTop: dayList.length ? 0 : 20}}>
-              {previewTasks.map(task => <GhostRow key={`repeat-${task.id}`} task={task} />)}
+          {!loading && !isToday && dayList.length + previewTasks.length > 0 ? (
+            // Other days: their tasks, then the repeats that will land on them, in one group.
+            <View style={{marginTop: 16}}>
+              <ListGroup inset={ROW_INSET}>
+                {dayList.map(renderRow)}
+                {previewTasks.map(task => <GhostRow key={`repeat-${task.id}`} task={task} />)}
+              </ListGroup>
             </View>
           ) : null}
 
@@ -280,8 +290,8 @@ export function FocusScreen() {
           ) : null}
 
           {!loading && isToday && next.length > 0 ? (
-            <CollapsibleSection label="Next" count={next.length}>
-              {next.map(renderRow)}
+            <CollapsibleSection label="Up next" count={next.length}>
+              <ListGroup inset={ROW_INSET}>{next.map(renderRow)}</ListGroup>
             </CollapsibleSection>
           ) : null}
 
@@ -290,14 +300,14 @@ export function FocusScreen() {
               label="Later"
               count={later.length}
               defaultOpen={false}>
-              {later.map(renderRow)}
+              <ListGroup inset={ROW_INSET}>{later.map(renderRow)}</ListGroup>
             </CollapsibleSection>
           ) : null}
           </Pressable>
         </ScrollView>
       )}
 
-      <Composer floating />
+      <CaptureBar />
 
       <DateSheet
         visible={rescheduling !== null}
@@ -315,9 +325,9 @@ export function FocusScreen() {
 /** The pull-down peek when nothing is set to come back yet: one tip, tap to put it away. */
 function PeekTip({text, onClose}: {text: string; onClose: () => void}) {
   return (
-    <Pressable onPress={onClose} accessibilityRole="button" accessibilityHint="Hides the tip" style={{padding: 16, borderRadius: radius.lg, backgroundColor: designTokens.card, borderWidth: 1, borderColor: designTokens.surfaceBorder}}>
-      <Text style={{color: designTokens.textTertiary, fontSize: 12, fontWeight: '700', letterSpacing: 0.6, marginBottom: 4}}>TIP</Text>
-      <Text style={{color: designTokens.textPrimary, fontSize: 15, lineHeight: 21}}>{text}</Text>
+    <Pressable onPress={onClose} accessibilityRole="button" accessibilityHint="Hides the tip" style={{padding: 16, borderRadius: 20, backgroundColor: designTokens.card, borderWidth: 1, borderColor: designTokens.surfaceBorder}}>
+      <Text style={{color: designTokens.textTertiary, fontSize: 13, fontWeight: '500', marginBottom: 4}}>Tip</Text>
+      <Text style={{color: designTokens.textPrimary, fontSize: 15, lineHeight: 20}}>{text}</Text>
     </Pressable>
   );
 }

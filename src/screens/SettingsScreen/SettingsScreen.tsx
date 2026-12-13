@@ -7,12 +7,12 @@ import { OptionsSheet } from '@/components/sheets/OptionsSheet';
 import { ModelRow } from '@/model';
 import { setCaptureNotificationEnabled, useCaptureNotificationSetting, useReminderSettings } from '@/notifications';
 import { POSTPONE_OPTIONS, usePostponeSettings } from '@/taskActions';
-import { SettingsCard } from '@/ui/components/SettingsCard';
+import { ListGroup, ListRow } from '@/ui/components/List';
 import { getVaultConfig } from '@/vault';
 
 const hoursLabel = (h: number) => `${h} hour${h === 1 ? '' : 's'}`;
 
-/** Every setting is one card; options open a bottom sheet. */
+/** Grouped settings; options open a bottom sheet. */
 export function SettingsScreen() {
   const router = useRouter();
   const reminders = useReminderSettings();
@@ -23,60 +23,45 @@ export function SettingsScreen() {
 
   return (
     <ScreenShell title="Settings" leading="back">
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 10 }}>
-        <SettingsCard
-          icon="shapes-outline"
-          title="Item types"
-          subtitle="Create types and choose their behaviors"
-          onPress={() => router.push('/settings/types')}
-        />
-        <ModelRow />
-        <SettingsCard
-          icon="color-palette-outline"
-          title="Appearance"
-          subtitle="Companion, progress bar, tab bar"
-          onPress={() => router.push('/settings/appearance')}
-        />
-        <SettingsCard
-          icon="notifications-outline"
-          title="Task reminders"
-          subtitle="Nudges before timed tasks, plus an 8 AM summary"
-          trailing={<Switch value={reminders.enabled} onValueChange={reminders.setEnabled} />}
-        />
-        <SettingsCard
-          icon="create-outline"
-          title={Platform.OS === 'ios' ? 'Dynamic Island' : 'Capture notification'}
-          subtitle={
-            Platform.OS === 'ios'
-              ? 'Your current task, plus Type or Talk, in the Dynamic Island and lock screen'
-              : 'Type or Talk from the shade and lock screen'
-          }
-          trailing={
-            <Switch
-              value={captureNotification.enabled}
-              onValueChange={async v => {
-                if (!(await setCaptureNotificationEnabled(v))) {
-                  Alert.alert('Notifications are off', 'Allow notifications for Capture in system settings.');
-                }
-              }}
-            />
-          }
-        />
-        <SettingsCard
-          icon="time-outline"
-          title="Later pushes a task by"
-          trailing={hoursLabel(postpone.hours)}
-          onPress={() => setPostponeOpen(true)}
-        />
-        {vault ? (
-          <SettingsCard
-            icon="folder-outline"
-            title="Vault"
-            subtitle={vault.location === 'files' ? 'In the Files app' : 'Private to the app'}
-            trailing={vault.name}
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}>
+        <ListGroup label="Sorting" footer="Sorting happens on this phone">
+          <ListRow title="Item types" onPress={() => router.push('/settings/types')} />
+          <ModelRow />
+        </ListGroup>
+
+        <ListGroup label="Reminders">
+          <ListRow
+            title="Task reminders"
+            subtitle="Before timed tasks, plus an 8 AM summary"
+            trailing={<Switch value={reminders.enabled} onValueChange={reminders.setEnabled} />}
           />
-        ) : null}
-        <SettingsCard icon="information-circle-outline" title="Version" trailing="0.0.1" />
+          <ListRow
+            title={Platform.OS === 'ios' ? 'Dynamic Island' : 'Capture notification'}
+            subtitle={Platform.OS === 'ios' ? 'Current task and capture on the lock screen' : 'Type or Talk from the shade and lock screen'}
+            trailing={
+              <Switch
+                value={captureNotification.enabled}
+                onValueChange={async v => {
+                  if (!(await setCaptureNotificationEnabled(v))) {
+                    Alert.alert('Notifications are off', 'Allow notifications for Capture in system settings.');
+                  }
+                }}
+              />
+            }
+          />
+          <ListRow title="Later pushes a task by" trailing={hoursLabel(postpone.hours)} chevron onPress={() => setPostponeOpen(true)} />
+        </ListGroup>
+
+        <ListGroup label="Appearance">
+          <ListRow title="Appearance" onPress={() => router.push('/settings/appearance')} />
+        </ListGroup>
+
+        <ListGroup label="About">
+          {vault ? (
+            <ListRow title="Vault" subtitle={vault.location === 'files' ? 'In the Files app' : 'Private to the app'} trailing={vault.name} />
+          ) : null}
+          <ListRow title="Version" trailing="0.0.1" />
+        </ListGroup>
       </ScrollView>
 
       <OptionsSheet

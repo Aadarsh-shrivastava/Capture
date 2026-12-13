@@ -16,19 +16,17 @@ type Props = {memo: Memo; onOpen: () => void; onNext: () => void; onHide: () => 
 export function SuggestionCard({memo, onOpen, onNext, onHide, onDone}: Props) {
   return (
     <SwipeCard
-      eyebrow="COME BACK"
+      eyebrow="Come back"
       badge={memo.typeName}
       title={memo.title}
       content={memo.content && memo.content !== memo.title ? memo.content : null}
       meta={`Saved ${moment(memo.createdAt).fromNow()}`}
-      mascot={memo.mascot}
-      fallbackPose="thinking"
       onPress={onOpen}
-      right={{label: 'NEXT', icon: 'arrow-forward', onSwipe: onNext}}
-      left={{label: 'HIDE', icon: 'eye-off-outline', onSwipe: onHide}}
-      hint="← hide for now · next →"
+      right={{label: 'Next', icon: 'arrow-forward', onSwipe: onNext}}
+      left={{label: 'Hide', icon: 'eye-off-outline', onSwipe: onHide}}
+      hint="← Hide for now · Next →"
       footer={
-        <Pressable onPress={onDone} hitSlop={10} accessibilityRole="button" style={{alignSelf: 'center', marginTop: 12}}>
+        <Pressable onPress={onDone} hitSlop={10} accessibilityRole="button" style={{alignSelf: 'flex-start', marginTop: 12}}>
           <Text style={{color: designTokens.textTertiary, fontSize: 13, fontWeight: '500'}}>Don't bring this back</Text>
         </Pressable>
       }

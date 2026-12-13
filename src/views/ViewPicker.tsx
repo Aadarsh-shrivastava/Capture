@@ -11,7 +11,7 @@ import {useCurrentView} from './current';
 import {VIEWS, type ViewKey} from './registry';
 import {useViewStore} from './store';
 
-/** Header title "Today ▾" — opens a sheet to switch Today / Tomorrow / This week / This month / a custom date. */
+/** Large header title "Today ▾" — opens a sheet to switch Today / Tomorrow / This week / This month / a custom date. */
 export function ViewPicker() {
   const view = useCurrentView();
   const setView = useViewStore(state => state.setView);
@@ -20,8 +20,8 @@ export function ViewPicker() {
   const [dayOpen, setDayOpen] = useState(false);
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} hitSlop={10} accessibilityRole="button" style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
-        <Text style={{...typeScale.sheetTitle, color: designTokens.textPrimary}}>{view.label}</Text>
+      <Pressable onPress={() => setOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityHint="Changes the day shown" style={{flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start'}}>
+        <Text numberOfLines={1} accessibilityRole="header" style={{...typeScale.screenTitle, lineHeight: 40, color: designTokens.textPrimary, flexShrink: 1}}>{view.label}</Text>
         <Ionicons name="chevron-down" size={14} color={designTokens.textTertiary} />
       </Pressable>
       <OptionsSheet
